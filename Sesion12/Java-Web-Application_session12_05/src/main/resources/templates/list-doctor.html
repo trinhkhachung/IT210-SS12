@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Quản lý Bác sĩ</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+</head>
+<body class="container mt-4">
+
+<h2 class="text-center mb-4" th:text="${clinicName} + ' - Quản lý Bác sĩ'"></h2>
+
+<form th:action="@{/doctors}" method="get" class="form-inline mb-4">
+  <input type="text" name="phone" class="form-control mr-2" placeholder="Nhập SĐT cần tìm...">
+  <button type="submit" class="btn btn-info">Tìm kiếm</button>
+  <a th:href="@{/doctors}" class="btn btn-secondary ml-2">Xóa bộ lọc</a>
+</form>
+
+<div class="row">
+  <div class="col-md-8">
+    <table class="table table-bordered table-hover">
+      <thead class="thead-dark">
+      <tr>
+        <th>Mã BS</th>
+        <th>Ảnh</th>
+        <th>Họ tên</th>
+        <th>SĐT</th>
+        <th>Chuyên khoa</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="doc : ${doctors}">
+        <td th:text="${doc.id}"></td>
+        <td><img th:src="@{'/images/' + ${doc.imageName}}" width="50" height="50" class="rounded-circle" alt="Avatar"></td>
+        <td th:text="${doc.name}"></td>
+        <td th:text="${doc.phone}"></td>
+        <td th:text="${doc.specialty}"></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header bg-primary text-white">Thêm / Sửa Bác Sĩ</div>
+      <div class="card-body">
+        <form th:action="@{/doctors/save}" method="post" th:object="${doctorForm}">
+          <div class="form-group">
+            <label>Mã BS (Nhập mã cũ để sửa)</label>
+            <input type="text" class="form-control" th:field="*{id}" required>
+          </div>
+          <div class="form-group">
+            <label>Họ tên</label>
+            <input type="text" class="form-control" th:field="*{name}" required>
+          </div>
+          <div class="form-group">
+            <label>Số điện thoại</label>
+            <input type="text" class="form-control" th:field="*{phone}">
+          </div>
+          <div class="form-group">
+            <label>Chuyên khoa</label>
+            <input type="text" class="form-control" th:field="*{specialty}">
+          </div>
+          <div class="form-group">
+            <label>Tên file ảnh (đã để ở static/images)</label>
+            <input type="text" class="form-control" th:field="*{imageName}" placeholder="VD: avatar1.jpg">
+          </div>
+          <button type="submit" class="btn btn-success btn-block">Lưu Thông Tin</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

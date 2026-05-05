@@ -1,0 +1,61 @@
+plugins {
+    // Plugin cốt lõi để Gradle hiểu đây là một dự án Java
+    id 'java'
+
+    // 1. BẢNG PHONG THẦN (BOM) & TRUNG TÂM KIỂM SOÁT VERSION:
+    // Khai báo Spring Boot version '4.0.5' ở đây. Nó sẽ làm "nhạc trưởng", tự động quy định
+    // version cho tất cả các thư viện Spring ở phần dependencies bên dưới để tránh xung đột.
+    id 'org.springframework.boot' version '4.0.5'
+
+    // Plugin đi kèm bắt buộc của Spring Boot để kích hoạt tính năng BOM (Bill of Materials)
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.re'
+version = '0.0.1-SNAPSHOT'
+description = 'session12_02'
+
+// CẤU HÌNH MÔI TRƯỜNG CHẠY:
+// Ép dự án này phải được biên dịch và chạy bằng đúng Java 21 (tránh lỗi phiên bản Java cũ)
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+// KHO TẢI THƯ VIỆN:
+// Báo cho Gradle biết: "Thiếu thư viện gì thì cứ lên kho mavenCentral (kho lớn nhất thế giới) mà tải về"
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // [TECH LEAD FIX]: Dự án Web bắt buộc phải có starter-web để nhúng Tomcat và chạy Controller
+    // Bạn để ý không hề có số version ở đuôi, vì BOM ở trên đã lo việc đó rồi!
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // Starter cung cấp các thẻ kiểm duyệt dữ liệu (@Valid, @NotBlank, @NotNull...)
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // 2. CẤU HÌNH LOMBOK CHUẨN:
+    // compileOnly: Báo cho Gradle biết thư viện này chỉ cần lúc gõ code và biên dịch.
+    // KHÔNG đóng gói Lombok vào file .jar cuối cùng mang lên Server (giúp app nhẹ hơn).
+    compileOnly 'org.projectlombok:lombok'
+
+    // annotationProcessor: Bật "Công nhân ngầm", tự động đẻ ra code Getter, Setter, Builder... lúc ấn Run.
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // --- KHU VỰC DÀNH CHO MÔI TRƯỜNG TEST (Chỉ chạy khi ấn chạy Unit Test) ---
+    // [TECH LEAD FIX]: Dùng starter-test chuẩn của Spring Boot thay vì validation-test (không tồn tại)
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+
+    // Engine để khởi chạy các kịch bản test bằng JUnit 5
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Kích hoạt bộ khung JUnit Platform để Gradle biết cách chạy các file test
+tasks.named('test') {
+    useJUnitPlatform()
+}
